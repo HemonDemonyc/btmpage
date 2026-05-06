@@ -50,7 +50,7 @@ export default function DashboardPage() {
           variant="ghost"
           size="sm"
           className="gap-2 text-sidebar-foreground/50 hover:text-sidebar-foreground"
-          onClick={() => logout.mutate({})}
+          onClick={() => logout.mutate()}
           disabled={logout.isPending}
         >
           <LogOut className="w-4 h-4" />

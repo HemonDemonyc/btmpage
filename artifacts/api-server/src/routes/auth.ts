@@ -73,7 +73,7 @@ router.get("/auth/me", async (req, res): Promise<void> => {
     res.json({ user: null });
     return;
   }
-  const [user] = await db.select().from(usersTable).where(eq(usersTable.userId ?? usersTable.id, req.session.userId)).limit(1);
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, req.session.userId)).limit(1);
   if (!user) {
     req.session.destroy(() => {});
     res.json({ user: null });
