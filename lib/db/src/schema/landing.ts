@@ -18,6 +18,9 @@ export const landingSectionSchema = z.object({
   title: z.string(),
   body: z.string(),
   icon: z.string().nullish(),
+  titleColor: z.string().nullish(),
+  textColor: z.string().nullish(),
+  bgColor: z.string().nullish(),
 });
 
 export const landingPageTable = pgTable("landing_pages", {

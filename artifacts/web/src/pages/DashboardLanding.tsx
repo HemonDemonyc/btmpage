@@ -16,7 +16,7 @@ import LandingPageRenderer, { type LandingData } from "@/components/LandingPageR
 
 type SocialLink = { platform: string; url: string; label: string };
 type LandingPhoto = { objectPath: string; caption?: string | null };
-type Section = { id: string; title: string; body: string; icon?: string | null };
+type Section = { id: string; title: string; body: string; icon?: string | null; titleColor?: string | null; textColor?: string | null; bgColor?: string | null };
 
 const PRESETS = [
   { id: "vivid", name: "Vivid", from: "#7c3aed", to: "#4338ca", cta: "#fff", ctaText: "#7c3aed", page: "#f5f3ff", text: "#1a0a3d" },
@@ -338,24 +338,68 @@ export default function DashboardLanding() {
 
           {/* Custom Sections */}
           <AccordionSection title="📋 Seções de Texto">
-            <div className="space-y-3">
-              {sections.map((sec, i) => (
-                <div key={sec.id} className="rounded-xl border border-sidebar-border bg-sidebar-accent/40 p-3 space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Input value={sec.icon ?? ""} onChange={(e) => { const u = [...sections]; u[i] = { ...u[i], icon: e.target.value }; setSections(u); }}
-                      placeholder="🚀" className={`${S} w-16 text-center`} />
-                    <Input value={sec.title} onChange={(e) => { const u = [...sections]; u[i] = { ...u[i], title: e.target.value }; setSections(u); }}
-                      placeholder="Título da seção" className={`${S} flex-1`} />
-                    <Button variant="ghost" size="icon" onClick={() => setSections(sections.filter((_, j) => j !== i))}
-                      className="text-sidebar-foreground/30 hover:text-destructive flex-shrink-0">
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </Button>
+            <p className="text-xs text-sidebar-foreground/40">Cada seção pode ter cores individuais de título, texto e fundo.</p>
+            <div className="space-y-4">
+              {sections.map((sec, i) => {
+                const upd = (patch: Partial<Section>) => { const u = [...sections]; u[i] = { ...u[i], ...patch }; setSections(u); };
+                return (
+                  <div key={sec.id} className="rounded-xl border border-sidebar-border bg-sidebar-accent/30 p-3 space-y-3">
+                    {/* Row 1: icon + title + delete */}
+                    <div className="flex items-center gap-2">
+                      <Input value={sec.icon ?? ""} onChange={(e) => upd({ icon: e.target.value })}
+                        placeholder="🚀" className={`${S} w-14 text-center text-base`} />
+                      <Input value={sec.title} onChange={(e) => upd({ title: e.target.value })}
+                        placeholder="Título da seção" className={`${S} flex-1`} />
+                      <Button variant="ghost" size="icon" onClick={() => setSections(sections.filter((_, j) => j !== i))}
+                        className="text-sidebar-foreground/30 hover:text-destructive flex-shrink-0">
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </div>
+                    {/* Row 2: body */}
+                    <Textarea value={sec.body} onChange={(e) => upd({ body: e.target.value })}
+                      placeholder="Escreva o conteúdo desta seção..." rows={3} className={`${S} resize-none text-xs`} />
+                    {/* Row 3: colors */}
+                    <div className="grid grid-cols-3 gap-2">
+                      {[
+                        { label: "Cor do Título", key: "titleColor" as const, def: accentColor },
+                        { label: "Cor do Texto", key: "textColor" as const, def: pageBgColor === "#09090b" ? "#f4f4f5" : "#1a1a2e" },
+                        { label: "Fundo da Seção", key: "bgColor" as const, def: "#ffffff" },
+                      ].map(({ label, key, def }) => (
+                        <div key={key}>
+                          <span className="text-sidebar-foreground/40 text-xs block mb-1">{label}</span>
+                          <div className="flex gap-1 items-center">
+                            <input
+                              type="color"
+                              value={sec[key] ?? def}
+                              onChange={(e) => upd({ [key]: e.target.value })}
+                              className="w-7 h-7 rounded cursor-pointer border border-sidebar-border flex-shrink-0"
+                            />
+                            <Input
+                              value={sec[key] ?? ""}
+                              onChange={(e) => upd({ [key]: e.target.value || null })}
+                              placeholder={def}
+                              className={`${S} flex-1 text-xs h-7 px-2`}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                    {/* Live mini preview */}
+                    <div className="rounded-lg p-3 text-xs" style={{
+                      backgroundColor: sec.bgColor ?? "rgba(255,255,255,0.06)",
+                      border: "1px solid rgba(128,128,128,0.15)",
+                    }}>
+                      {sec.icon && <span className="text-base mr-1">{sec.icon}</span>}
+                      <span className="font-bold" style={{ color: sec.titleColor ?? accentColor }}>{sec.title || "Título"}</span>
+                      <p className="mt-1 text-xs leading-relaxed" style={{ color: sec.textColor ?? pageTextColor }}>
+                        {sec.body || "Texto da seção..."}
+                      </p>
+                    </div>
                   </div>
-                  <Textarea value={sec.body} onChange={(e) => { const u = [...sections]; u[i] = { ...u[i], body: e.target.value }; setSections(u); }}
-                    placeholder="Conteúdo desta seção..." rows={2} className={`${S} resize-none text-xs`} />
-                </div>
-              ))}
-              <Button variant="outline" size="sm" onClick={() => setSections([...sections, { id: uuidv4(), title: "", body: "", icon: null }])}
+                );
+              })}
+              <Button variant="outline" size="sm"
+                onClick={() => setSections([...sections, { id: uuidv4(), title: "", body: "", icon: null, titleColor: null, textColor: null, bgColor: null }])}
                 className="w-full gap-2 border-sidebar-border text-sidebar-foreground/60">
                 <Plus className="w-4 h-4" /> Adicionar Seção
               </Button>
